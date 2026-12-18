@@ -1,0 +1,7 @@
+# Mount layer for dsh-agent-wechat-client.
+# The panel is the plugin's ./client bundle; this row makes DSH load the package
+# so the client bundle is served and the Host half (which registers the same-origin
+# hub bridge) is applied.
+- insert:
+    - id: agent-wechat-client-ui
+      name: 'dsh-agent-wechat-client'

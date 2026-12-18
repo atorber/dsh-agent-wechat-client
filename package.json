@@ -1,0 +1,65 @@
+{
+  "name": "dsh-agent-wechat-client",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "DeepSeek Harness plugin hosting the agent-wechat WeChat client UI in a dedicated panel.",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.4",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "dependencies": {
+    "@agent-wechat/shared": "file:vendor/agent-wechat-shared",
+    "@shadcn/react": "^0.3.1",
+    "@tanstack/react-query": "^5.108.0",
+    "@tauri-apps/api": "^2.10.0",
+    "cmdk": "1.1.1",
+    "i18next": "^26.5.11",
+    "lucide-react": "^1.61.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-zoom-pan-pinch": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "0.28.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.0"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "src",
+    "app",
+    "vendor",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:shared": "tsc -p vendor/agent-wechat-shared/tsconfig.json",
+    "sync": "node scripts/sync-app.mjs",
+    "sync:check": "node scripts/sync-app.mjs --check",
+    "test": "node scripts/smoke.mjs && node scripts/check-scope.mjs && node scripts/check-css.mjs && node scripts/check-externals.mjs && node scripts/css-scope.test.mjs && node scripts/test-hub-bridge.mjs",
+    "typecheck": "tsc --noEmit -p app"
+  }
+}

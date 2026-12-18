@@ -1,0 +1,55 @@
+/*
+ * DSH plugin coexistence overrides, appended after the app's own stylesheets
+ * (which the build aggregates in the app's original import order). The app CSS
+ * is page-global, exactly like the standalone app, so only the panel-scope
+ * differences live here.
+ *
+ * The app sizes its shell from the standalone page's viewport height. The build
+ * rewrites every `100dvh` to `var(--dsh-wechat-panel-height, 100dvh)` and
+ * `wechat-app.tsx` sets that variable from the measured panel slot, so the
+ * shell tracks the panel instead of the browser window. These rules only keep
+ * the slot and host boxes from collapsing, which is what the measurement
+ * itself depends on.
+ */
+
+.dsh-wechat-app-slot {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dsh-wechat-app {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The app renders its shell as the host's direct child. */
+.dsh-wechat-app > * {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/*
+ * While no hub is connected the app shows its onboarding screens and puts
+ * `onboarding-active` on its page root — the host element here, `document.body`
+ * standalone. Standalone that rule turns the page into a scrolling document
+ * (`height: auto; min-height: 100dvh; overflow: auto`); the host element instead
+ * keeps filling the panel and scrolls the onboarding content itself, so the DSH
+ * document is never restyled.
+ */
+.dsh-wechat-app.onboarding-active {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
