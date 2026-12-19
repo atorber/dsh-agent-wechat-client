@@ -46,7 +46,7 @@ export function ChatsRail({
   state: SessionState;
   account: Account | undefined;
   here: { server: string; account: string };
-  section: "chats" | "contacts" | "favorites" | "moments" | "me";
+  section: "chats" | "contacts" | "favorites" | "moments" | "workplace" | "me";
   listRoute: Route;
   onOpenChats?: () => void;
   onOpenMoments?: () => void;
@@ -118,6 +118,15 @@ export function ChatsRail({
         ) : momentFeedHasUnread ? (
           <span className="moments-rail-dot" aria-hidden="true" />
         ) : null}
+      </button>
+      <button
+        type="button"
+        className={`nav-btn ${section === "workplace" ? "active" : ""}`}
+        aria-label={t("workplace.title")}
+        title={t("workplace.title")}
+        onClick={() => router.push({ name: "workplace", ...here })}
+      >
+        <Icon name="workplace" />
       </button>
       <div className="rail-spacer" />
       <button className="nav-btn" aria-label={t("main.settings")} onClick={() => router.push({ name: "settings", ...here })}>

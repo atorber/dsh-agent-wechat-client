@@ -7,7 +7,6 @@ import { Switch } from "./primitives/switch.tsx";
 import { desktopErrorMessage, useDesktopSettingsStore, translateNotificationStatus } from "./settings-desktop-store.ts";
 import { LocalHubNotice, LocalHubTroubleshootBlock } from "./settings-local-daemon-card.tsx";
 import { DOCS_CONNECT_WX_URL } from "./support-prompt.ts";
-import { DesktopWebhookSettings } from "./settings-webhook.tsx";
 import { useSupportIssueUrl } from "./support-prompt.tsx";
 import { Icon, Welcome } from "./ui.tsx";
 
@@ -233,7 +232,6 @@ export function DesktopPreferences({
           onChange={store.toggleNotificationSound}
         />
       </div>
-      <DesktopWebhookSettings store={store} />
       <div className="setting">
         <span>{t("desktopUi.openLogin")}</span>
         <Switch label={t("desktopUi.openLogin")} checked={store.autostart} disabled={busy} onChange={store.toggleAutostart} />

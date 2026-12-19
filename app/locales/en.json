@@ -169,7 +169,7 @@
     "connect": "Connect",
     "connectAnotherHub": "Connect to another hub",
     "connectHub": "Connect to a hub",
-    "connectHubReceiveMessages": "Connect to a hub to receive messages",
+    "connectHubReceiveNotifications": "Connect to a hub to receive notifications",
     "connecting": "Connecting…",
     "connectionName": "Connection name",
     "connectionPorts": "Connection ports",
@@ -204,8 +204,6 @@
     "localHubStoppedByUser": "This device’s hub is stopped",
     "localHubStoppedNotice": "Stopped this device’s hub",
     "messageNotifications": "Message notifications",
-    "messageWebhook": "Message webhook",
-    "messageWebhookHelp": "When on, AgentWechat POSTs each new live incoming message to your HTTP address while the app is running. Failed deliveries retry a few times; the latest status appears below.",
     "mostHubsNeedNoExtra": "Most hubs need no extra certificate. For a hub using a private certificate, paste the PEM certificate supplied by its owner.",
     "network": "Network",
     "newMessagesUnmutedChats": "New messages in unmuted chats.",
@@ -219,7 +217,6 @@
     "reportIssue": "Report issue",
     "restartHub": "Restart hub",
     "restartingHub": "Restarting…",
-    "save": "Save",
     "saveConnectionSystemKeyring": "Save this connection in your system keyring.",
     "saved": "Saved",
     "setupGuide": "Setup guide",
@@ -238,8 +235,6 @@
     "useDevice": "Use this device",
     "useDeviceConnectExistingAgent": "Use this device, or connect to an existing agent-wechat hub.",
     "waitingHub": "Waiting for the hub",
-    "webhookUrl": "Webhook URL",
-    "webhookUrlHelp": "Save an http:// or https:// address first, then turn the webhook on. The app sends JSON with type message.committed and the message body. History replay and outgoing messages are not sent.",
     "welcomeAgentwechat": "Welcome to AgentWechat"
   },
   "desktopUpdates": {
@@ -2424,5 +2419,117 @@
     "wechatIdBadge": "ID: {{id}}",
     "wechatIdMobileOnly": "Changeable in mobile WeChat only.",
     "zoom": "Zoom"
+  },
+  "assistant": {
+    "addTodo": "Add to Todo",
+    "allowOnce": "Allow once",
+    "approvalAllowed": "Allowed once",
+    "approvalDenied": "Denied",
+    "approvalTitle": "Tool approval requested",
+    "askAction": "Ask AI Assistant",
+    "attachContext": "Include last {{count}} chat messages",
+    "chipDraftReply": "Draft a reply",
+    "chipExtractTodos": "Extract todos",
+    "chipSummarize": "Summarize chat",
+    "clearQuote": "Remove quoted message",
+    "contextCount": "Included {{count}} chat messages",
+    "copied": "Copied",
+    "copy": "Copy",
+    "deleteSession": "Delete conversation",
+    "deny": "Deny",
+    "dismiss": "Dismiss",
+    "emptyHint": "Ask about {{name}}, summarize messages, or draft a reply without auto-sending.",
+    "emptyTitle": "AI Assistant",
+    "insertDraft": "Insert into chat",
+    "inserted": "Inserted into draft",
+    "loading": "Loading assistant…",
+    "modelSelect": "Select model",
+    "newSession": "New conversation",
+    "placeholder": "Ask the assistant…",
+    "promptDraftReply": "Based on the recent chat messages, draft a concise and polite reply for me.",
+    "promptExtractTodos": "List any action items or todos mentioned in the recent chat messages.",
+    "promptSummarize": "Summarize the key points and decisions from the recent chat messages.",
+    "questionAnswered": "Answered",
+    "questionTitle": "Assistant question",
+    "quotedFallback": "Message",
+    "reasoningLabel": "Thinking",
+    "retry": "Retry",
+    "send": "Send prompt",
+    "sessionSelect": "Select assistant conversation",
+    "stop": "Stop generating",
+    "stoppedNotice": "Generation stopped",
+    "submitAnswer": "Submit",
+    "thinking": "Thinking…",
+    "unavailableHint": "Install @deepseek-ai/dsh and configure a provider to enable the AI Assistant.",
+    "unavailableTitle": "DSH runtime unavailable"
+  },
+  "sidePanel": {
+    "apps": {
+      "assistant": {
+        "description": "Ask questions or summarize messages in {{name}} here.",
+        "label": "AI Assistant"
+      },
+      "files": {
+        "description": "Shared files and documents from {{name}} will appear here.",
+        "label": "Files"
+      },
+      "links": {
+        "description": "Shared links and articles from {{name}} will appear here.",
+        "label": "Links"
+      },
+      "notes": {
+        "description": "Notes and pinned items for {{name}} will appear here.",
+        "label": "Notes"
+      },
+      "todos": {
+        "description": "Track todo items for {{name}} here.",
+        "label": "Todo"
+      }
+    },
+    "appsMenu": "Apps",
+    "close": "Close side panel",
+    "expandWidth": "Expand side panel",
+    "restoreWidth": "Restore side panel width",
+    "title": "Side panel"
+  },
+  "todos": {
+    "addAction": "Add to Todo",
+    "addButton": "Add todo",
+    "addPlaceholder": "Add a todo…",
+    "added": "Added to Todo",
+    "alreadyAdded": "Already in Todo",
+    "clearCompleted": "Clear completed",
+    "completedCount": "Completed ({{count}})",
+    "completedSection": "Completed todos",
+    "deleteItem": "Delete todo",
+    "emptyHint": "Add a todo above or choose Add to Todo from a message in {{name}}.",
+    "emptyTitle": "No todos yet",
+    "fromSender": "From {{name}}",
+    "loadFailed": "Couldn’t load todos",
+    "loading": "Loading todos…",
+    "markComplete": "Mark complete",
+    "markIncomplete": "Mark incomplete",
+    "pendingCount": "Todo ({{count}})",
+    "pendingSection": "Pending todos",
+    "retry": "Retry",
+    "saveFailed": "Couldn’t save todo"
+  },
+  "workplace": {
+    "allConversations": "all chats",
+    "back": "Back to Workplace",
+    "bannerSubtitle": "Manage todos and future apps across your chats in one place.",
+    "bannerTitle": "Your Workplace",
+    "comingSoon": "Coming soon",
+    "featuredTitle": "Featured Apps",
+    "filterAll": "All ({{count}})",
+    "quickApps": "Quick apps",
+    "refresh": "Refresh",
+    "tabAll": "All Apps",
+    "tabRecommended": "Recommended",
+    "title": "Workplace",
+    "todoEmptyHint": "Add a todo above or choose Add to Todo from any chat message.",
+    "todoFiltersLabel": "Filter todos",
+    "todoPlaceholder": "Add a Workplace todo…",
+    "todoSubtitle": "Todos from all groups, friends, and Workplace"
   }
 }

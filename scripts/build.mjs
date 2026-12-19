@@ -92,6 +92,10 @@ const result = await esbuild.build({
     "import.meta.env.DEV": "false",
     "import.meta.env.PROD": "true",
     "import.meta.env.MODE": '"production"',
+    // A CommonJS bundle has no `import.meta`. The apps client reads its
+    // standalone endpoint from there; inside the panel the host bridge supplies
+    // the endpoint instead, so an empty environment is the right stand-in.
+    "import.meta.env": "{}",
     "process.env.NODE_ENV": '"production"',
   },
   outdir: join(PLUGIN_ROOT, "lib"),

@@ -26,6 +26,7 @@ import {
   ImageOff,
   Info,
   KeyRound,
+  LayoutGrid,
   Leaf,
   ListOrdered,
   Lock,
@@ -153,6 +154,7 @@ export const LUCIDE_ICONS = {
   bookmark: Bookmark,
   trash: Trash2,
   external: ArrowUpRight,
+  workplace: LayoutGrid,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof LUCIDE_ICONS | "moments";

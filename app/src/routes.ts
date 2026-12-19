@@ -25,6 +25,8 @@ export type RouteName =
   | "moment-album"
   | "moment-notices"
   | "moment-detail"
+  | "workplace"
+  | "workplace-app"
   | "me"
   | "new-chat"
   | "settings";
@@ -49,6 +51,8 @@ export type Route =
   | { name: "moment-album"; server: string; account: string; username: string }
   | { name: "moment-notices"; server: string; account: string }
   | { name: "moment-detail"; server: string; account: string; postId: string }
+  | { name: "workplace"; server: string; account: string }
+  | { name: "workplace-app"; server: string; account: string; app: string }
   | { name: "me"; server: string; account: string }
   | { name: "new-chat"; server: string; account: string }
   | { name: "settings"; server: string; account: string };
@@ -162,6 +166,16 @@ export const routeTable: readonly RouteEntry[] = [
     pattern: "/{server}/{account}/moments/{postId}",
     name: "moment-detail",
     description: "One Moments post with its media, likes and comments.",
+  },
+  {
+    pattern: "/{server}/{account}/workplace",
+    name: "workplace",
+    description: "The Workplace home with installed apps for one account.",
+  },
+  {
+    pattern: "/{server}/{account}/workplace/{app}",
+    name: "workplace-app",
+    description: "One Workplace app view for one account.",
   },
   {
     pattern: "/{server}/{account}/me",

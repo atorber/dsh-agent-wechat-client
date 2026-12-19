@@ -1095,7 +1095,7 @@
     "connect": "连接",
     "connectAnotherHub": "连接到其他 Hub",
     "connectHub": "连接到 Hub",
-    "connectHubReceiveMessages": "连接 Hub 后即可接收消息",
+    "connectHubReceiveNotifications": "连接 Hub 后即可接收通知",
     "connecting": "正在连接…",
     "connectionName": "连接名称",
     "connectionPorts": "连接端口",
@@ -1130,8 +1130,6 @@
     "localHubStoppedByUser": "此设备的 Hub 已停止",
     "localHubStoppedNotice": "已停止此设备的 Hub",
     "messageNotifications": "消息通知",
-    "messageWebhook": "消息 Webhook",
-    "messageWebhookHelp": "开启后，AgentWechat 会在应用运行期间，将每条新的实时入站消息 POST 到你的 HTTP 地址。投递失败会重试几次，最新状态显示在下方。",
     "mostHubsNeedNoExtra": "大多数 Hub 无需额外证书。若 Hub 使用私有证书，请粘贴其管理员提供的 PEM 证书。",
     "network": "局域网",
     "newMessagesUnmutedChats": "未开启消息免打扰的会话中的新消息。",
@@ -1145,7 +1143,6 @@
     "reportIssue": "反馈问题",
     "restartHub": "重启 Hub",
     "restartingHub": "正在重启…",
-    "save": "保存",
     "saveConnectionSystemKeyring": "将此连接保存在系统密钥环中。",
     "saved": "已保存",
     "setupGuide": "设置指南",
@@ -1164,8 +1161,6 @@
     "useDevice": "使用此设备",
     "useDeviceConnectExistingAgent": "使用此设备，或连接到现有的 agent-wechat Hub。",
     "waitingHub": "正在等待 Hub",
-    "webhookUrl": "Webhook 地址",
-    "webhookUrlHelp": "请先保存 http:// 或 https:// 地址，再打开 Webhook。应用会发送 JSON，字段包括 type: message.committed 与消息正文。不会发送历史回放或发出的消息。",
     "welcomeAgentwechat": "欢迎使用 AgentWechat"
   },
   "settings": {
@@ -2400,5 +2395,117 @@
     "wechatIdBadge": "微信号：{{id}}",
     "wechatIdMobileOnly": "仅可在手机微信中修改。",
     "zoom": "缩放"
+  },
+  "assistant": {
+    "addTodo": "添加到待办",
+    "allowOnce": "允许一次",
+    "approvalAllowed": "已允许一次",
+    "approvalDenied": "已拒绝",
+    "approvalTitle": "请求工具授权",
+    "askAction": "询问 AI 助手",
+    "attachContext": "附带最近 {{count}} 条聊天消息",
+    "chipDraftReply": "起草回复",
+    "chipExtractTodos": "提取待办",
+    "chipSummarize": "总结聊天",
+    "clearQuote": "移除引用的消息",
+    "contextCount": "已附带 {{count}} 条聊天消息",
+    "copied": "已复制",
+    "copy": "复制",
+    "deleteSession": "删除对话",
+    "deny": "拒绝",
+    "dismiss": "关闭",
+    "emptyHint": "就{{name}}的聊天提问、总结消息或起草回复，不会自动发送。",
+    "emptyTitle": "AI 助手",
+    "insertDraft": "插入到聊天",
+    "inserted": "已插入到聊天草稿",
+    "loading": "正在加载助手…",
+    "modelSelect": "选择模型",
+    "newSession": "新建对话",
+    "placeholder": "向助手提问…",
+    "promptDraftReply": "根据最近的聊天消息，帮我起草一条简洁、礼貌的回复。",
+    "promptExtractTodos": "列出最近聊天消息中提到的待办事项。",
+    "promptSummarize": "总结最近聊天消息的要点和决定。",
+    "questionAnswered": "已回答",
+    "questionTitle": "助手提问",
+    "quotedFallback": "消息",
+    "reasoningLabel": "思考过程",
+    "retry": "重试",
+    "send": "发送提问",
+    "sessionSelect": "选择助手对话",
+    "stop": "停止生成",
+    "stoppedNotice": "已停止生成",
+    "submitAnswer": "提交",
+    "thinking": "思考中…",
+    "unavailableHint": "安装 @deepseek-ai/dsh 并配置模型服务商后即可使用 AI 助手。",
+    "unavailableTitle": "DSH 运行环境不可用"
+  },
+  "sidePanel": {
+    "apps": {
+      "assistant": {
+        "description": "在这里就{{name}}的消息提问或总结。",
+        "label": "AI 助手"
+      },
+      "files": {
+        "description": "{{name}}的共享文件和文档会显示在这里。",
+        "label": "文件"
+      },
+      "links": {
+        "description": "{{name}}的共享链接和文章会显示在这里。",
+        "label": "链接"
+      },
+      "notes": {
+        "description": "{{name}}的笔记和置顶内容会显示在这里。",
+        "label": "笔记"
+      },
+      "todos": {
+        "description": "在这里记录{{name}}的待办。",
+        "label": "待办"
+      }
+    },
+    "appsMenu": "应用",
+    "close": "关闭侧边栏",
+    "expandWidth": "加宽侧边栏",
+    "restoreWidth": "恢复侧边栏宽度",
+    "title": "侧边栏"
+  },
+  "todos": {
+    "addAction": "添加到待办",
+    "addButton": "添加待办",
+    "addPlaceholder": "添加一条待办…",
+    "added": "已添加到待办",
+    "alreadyAdded": "已在待办中",
+    "clearCompleted": "清除已完成",
+    "completedCount": "已完成（{{count}}）",
+    "completedSection": "已完成",
+    "deleteItem": "删除待办",
+    "emptyHint": "在上方添加一条待办，或在{{name}}的消息中选择“添加到待办”。",
+    "emptyTitle": "还没有待办",
+    "fromSender": "来自 {{name}}",
+    "loadFailed": "加载待办失败",
+    "loading": "正在加载待办…",
+    "markComplete": "标记为已完成",
+    "markIncomplete": "标记为未完成",
+    "pendingCount": "待办（{{count}}）",
+    "pendingSection": "待办",
+    "retry": "重试",
+    "saveFailed": "保存待办失败"
+  },
+  "workplace": {
+    "allConversations": "全部聊天",
+    "back": "返回工作台",
+    "bannerSubtitle": "在一个地方管理所有聊天中的待办和未来的应用。",
+    "bannerTitle": "我的工作台",
+    "comingSoon": "即将推出",
+    "featuredTitle": "精选应用",
+    "filterAll": "全部（{{count}}）",
+    "quickApps": "快捷应用",
+    "refresh": "刷新",
+    "tabAll": "全部应用",
+    "tabRecommended": "推荐",
+    "title": "工作台",
+    "todoEmptyHint": "在上方添加一条待办，或在任意聊天消息中选择“添加到待办”。",
+    "todoFiltersLabel": "筛选待办",
+    "todoPlaceholder": "添加一条工作台待办…",
+    "todoSubtitle": "来自所有群聊、好友和工作台的待办"
   }
 }

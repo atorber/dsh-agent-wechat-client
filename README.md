@@ -14,7 +14,7 @@ devDependency, so building does not require the agent-wechat monorepo.
 pnpm install                    # link the vendored shared package and install deps
 pnpm build:shared               # compile vendor/agent-wechat-shared/dist (if src changed)
 pnpm build                      # emit lib/client.js and lib/index.js
-pnpm test                       # run offline bundle, CSS scope and bridge checks
+pnpm test                       # run offline bundle, CSS scope, bridge and apps checks
 node scripts/test-hub-proxy.mjs # host bridge against a real hub
 pnpm typecheck                  # type-check the copied app sources
 ```
@@ -29,7 +29,9 @@ app shares the GUI's renderer. Every other dependency is bundled.
 can bundle the app without changing the upstream source. `scripts/sync-app.mjs`
 copies the upstream files and re-applies the plugin's edits: the panel's DOM root
 and onboarding class, the automatic desktop-hub connection, and the bridged
-connect form.
+connect form. The apps client gets one more edit: it talks to the host half's
+apps service when the page carries the bridge global (`app/src/apps-bridge.ts`,
+a file this repository owns rather than copies).
 
 The script resolves the upstream checkout in this order:
 
@@ -85,6 +87,35 @@ connected to the same hub as the desktop app — no address or access key to typ
 If the desktop settings or the credential are missing, the panel falls back to
 the manual connect form, which still defaults to `http://127.0.0.1:6174`.
 Outside DSH the global is absent and everything behaves as before.
+
+## Apps and the apps service
+
+The chat's docked side panel hosts upstream's apps (`app/src/apps/`): an
+assistant entry, a Todo app with a panel and a message-menu action, and entries
+for links, files and notes. Todo needs a backend, and a page served by the GUI
+cannot reach a separate process, so the plugin serves the apps API itself:
+
+- the host half (`src/host/apps-service.ts`) registers the anonymous prefix route
+  `/__agent-wechat-apps` and injects `__AGENT_WECHAT_APPS__` (the `http` prefix and
+  a per-session `nonce`) into the page. It answers `/v1/health` and `/v1/apps`
+  itself and dispatches `/v1/apps/<id>/…` to the app modules in `src/host/`,
+  currently `apps-todo.ts`;
+- the client half sends every request to that same-origin prefix with the nonce
+  header instead of a bearer token;
+- storage is SQLite through Node's built-in `node:sqlite`:
+  `${DSH_HOME}/agent-wechat/apps.db` (override with `AGENT_WECHAT_APPS_DB`), in
+  WAL mode, with one migration table (`app_migrations`) and per-app migrations;
+- every route is scoped to `serverId`, `accountId` and `threadId`, so a
+  conversation only ever sees its own items.
+
+Outside DSH the injected global is absent and the client behaves as upstream
+does: the desktop shell's `apps_service_request` command, or
+`VITE_APPS_SERVICE_URL` in a browser.
+
+`node scripts/test-apps-service.mjs` drives the host routes over real HTTP
+against a temporary database, and `node scripts/test-apps-bridge.mjs` bundles
+the browser modules with stubbed Tauri hosts to check the bridge wiring. Both
+run as part of `pnpm test`.
 
 ## Install
 

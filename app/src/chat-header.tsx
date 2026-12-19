@@ -1,8 +1,13 @@
+import { useRef, useState } from "react";
+import { Check, LayoutGrid, Sparkles } from "lucide-react";
 import { currentLanguage, t } from "./i18n.ts";
 import type { Connection } from "./connection.ts";
 import type { Account, SessionState } from "./session.ts";
 import type { ContactCardTarget } from "./contact-requests.tsx";
-import { Button } from "./ui.tsx";
+import { Button, IconButton } from "./ui.tsx";
+import { APP_REGISTRY } from "./apps/registry.ts";
+import type { AppId } from "./apps/types.ts";
+import { useDismissableLayer } from "./use-dismissable-layer.ts";
 import { ConversationAvatar } from "./avatars.tsx";
 import { router } from "./router.ts";
 import type { Route, ViewRoute } from "./routes.ts";
@@ -32,6 +37,8 @@ export function ChatHeader({
   setFind,
   inChat,
   setInChat,
+  sidePanelApp,
+  onSelectSidePanelApp,
 }: {
   connection: Connection;
   state: SessionState;
@@ -53,7 +60,20 @@ export function ChatHeader({
   setFind: (find: boolean) => void;
   inChat: string;
   setInChat: (text: string) => void;
+  sidePanelApp: AppId | null;
+  onSelectSidePanelApp: (appId: AppId) => void;
 }) {
+  const [appsMenuOpen, setAppsMenuOpen] = useState(false);
+  const appsMenuRef = useRef<HTMLDivElement>(null);
+  const appsTriggerRef = useRef<HTMLButtonElement>(null);
+  useDismissableLayer(appsMenuOpen, {
+    isInside: (target) => Boolean(target && appsMenuRef.current?.contains(target)),
+    onDismiss: () => setAppsMenuOpen(false),
+    onEscapeDismiss: () => {
+      setAppsMenuOpen(false);
+      appsTriggerRef.current?.focus();
+    },
+  });
   const isGroup = Boolean(state.selected && (state.selected.endsWith("@chatroom") || isWeComGroupId(state.selected)));
   const isDirectPerson = Boolean(state.selected && state.account && !isGroup && state.selected !== "filehelper" && state.selected !== account?.ownUsername);
   const directContact = isDirectPerson ? state.contacts.find((row) => row.id === state.selected) : undefined;
@@ -123,6 +143,16 @@ export function ChatHeader({
         </>
       )}
       <div className="header-actions">
+        {state.selected && (
+          <IconButton
+            className={sidePanelApp === "assistant" ? "active" : undefined}
+            label={t("sidePanel.apps.assistant.label")}
+            aria-pressed={sidePanelApp === "assistant"}
+            onClick={() => onSelectSidePanelApp("assistant")}
+          >
+            <Sparkles size={18} strokeWidth={1.7} />
+          </IconButton>
+        )}
         {callController && !callSplitActive && (
           <CallHeaderActions
             controller={callController}
@@ -156,6 +186,51 @@ export function ChatHeader({
               : state.selected && router.push({ name: "info", ...here, thread: state.selected })
           }
         />
+        {state.selected && (
+          <div className="side-panel-menu-anchor" ref={appsMenuRef}>
+            <IconButton
+              ref={appsTriggerRef}
+              className={appsMenuOpen || sidePanelApp ? "active" : undefined}
+              label={t("sidePanel.appsMenu")}
+              aria-haspopup="menu"
+              aria-expanded={appsMenuOpen}
+              onClick={() => setAppsMenuOpen((open) => !open)}
+            >
+              <LayoutGrid size={18} strokeWidth={1.7} />
+            </IconButton>
+            {appsMenuOpen && (
+              <div className="side-panel-app-menu" role="menu" aria-label={t("sidePanel.appsMenu")}>
+                <div className="side-panel-app-menu-title">{t("sidePanel.appsMenu")}</div>
+                {APP_REGISTRY.map((app) => {
+                  const AppIcon = app.icon;
+                  const active = sidePanelApp === app.id;
+                  return (
+                    <button
+                      key={app.id}
+                      type="button"
+                      role="menuitem"
+                      className={`side-panel-app-menu-item${active ? " active" : ""}`}
+                      onClick={() => {
+                        setAppsMenuOpen(false);
+                        onSelectSidePanelApp(app.id);
+                      }}
+                    >
+                      <span className="side-panel-app-menu-item-icon" aria-hidden="true">
+                        <AppIcon size={16} strokeWidth={1.75} />
+                      </span>
+                      <span className="side-panel-app-menu-item-label">{app.label()}</span>
+                      {active && (
+                        <span className="side-panel-app-menu-item-check" aria-hidden="true">
+                          <Check size={14} strokeWidth={2.2} />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
         {callSplitActive && <Button icon="close" label={t("calls.closeChat")} onClick={closeCallSplitChat} />}
       </div>
       {find && (

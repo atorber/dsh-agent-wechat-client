@@ -12,17 +12,29 @@
  *
  * The bridge is registered only while the web server exists: a DSH session
  * running without the Web GUI has nothing to serve and the panel cannot open.
+ *
+ * `./host/apps-service.ts` does the same for the panel's apps (today: todo):
+ * it serves the desktop `apps-service` HTTP API from the GUI's own origin,
+ * backed by a local SQLite file, so the panel needs no second process.
  */
 import type { Context } from '@deepseek-ai/cordis'
 
+import { applyAppsService } from './host/apps-service.ts'
 import { applyHubProxy } from './host/hub-proxy.ts'
 
 export const inject = ['webServer', 'credentials']
 
 /**
- * Register the same-origin hub bridge for the panel's lifetime.
+ * Register the same-origin hub bridge and apps service for the panel's lifetime.
  * @param ctx - Host plugin context.
  */
 export function apply(ctx: Context): void {
-  ctx.effect(() => applyHubProxy(ctx))
+  ctx.effect(() => {
+    const disposeHub = applyHubProxy(ctx)
+    const disposeApps = applyAppsService(ctx)
+    return () => {
+      disposeApps()
+      disposeHub()
+    }
+  })
 }

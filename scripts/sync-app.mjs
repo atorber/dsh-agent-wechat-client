@@ -35,7 +35,7 @@ const FILES = [".gitignore", "CHANGELOG.md", "index.html", "package.json", "READ
 const DIRECTORIES = ["locales", "src"];
 
 /** The plugin's own files, kept inside the mirrored directories. */
-const OWN_FILES = new Set(["src/hub-bridge.ts", "src/page-root.ts"]);
+const OWN_FILES = new Set(["src/hub-bridge.ts", "src/page-root.ts", "src/apps-bridge.ts"]);
 
 /** What replaces the standalone auto-mount at the end of `src/main.tsx`. */
 const STANDALONE_MOUNT = [
@@ -108,6 +108,33 @@ const CUSTOMIZATIONS = [
       {
         find: "const connection = remembered ?? (await connect(endpoint, token));",
         replace: "const connection = remembered ?? (await bridgedConnect(endpoint, token));",
+      },
+    ],
+  },
+  {
+    file: "src/apps/client.ts",
+    edits: [
+      // Glue to the plugin's own module.
+      {
+        find: 'import { desktop } from "../desktop.ts";',
+        replace: ['import { desktop } from "../desktop.ts";', 'import { appsBridgeTarget } from "../apps-bridge.ts";'].join("\n"),
+      },
+      // Under DSH the apps service is a same-origin route on the GUI, not a
+      // separate process on port 6180, so it needs no bearer token.
+      {
+        find: "const { baseUrl, token } = readBrowserConfig();",
+        replace: [
+          "const bridge = appsBridgeTarget();",
+          "const { baseUrl, token } = bridge ? { baseUrl: bridge.baseUrl, token: undefined } : readBrowserConfig();",
+        ].join("\n"),
+      },
+      // The bridge route is anonymous; the per-session nonce is what admits a call.
+      {
+        find: "if (token) headers.Authorization = `Bearer ${token}`;",
+        replace: [
+          "if (token) headers.Authorization = `Bearer ${token}`;",
+          'if (bridge) headers["X-Agent-Wechat-Apps-Nonce"] = bridge.nonce;',
+        ].join("\n"),
       },
     ],
   },

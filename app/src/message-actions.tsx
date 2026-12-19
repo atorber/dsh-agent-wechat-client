@@ -19,11 +19,14 @@ import { Dialog } from "./primitives/dialog.tsx";
 import { ModalHeader } from "./primitives/modal-header.tsx";
 import { useDismissableLayer } from "./use-dismissable-layer.ts";
 import { waitStickerJob } from "./stickers.tsx";
+import { useApps } from "./apps/apps-context.ts";
+import { APP_REGISTRY } from "./apps/registry.ts";
 
 export function MessageActions({ message, connection }: { message: NativeMessage; connection: Connection }) {
   const gallery = useMediaViewer();
   const composer = useReply();
   const forward = useForward();
+  const apps = useApps();
   const momentComposer = useMomentComposer();
   const presentation = messagePresentation(message);
   const copyable = ["text", "reply", "forwarded", "link", "summary", "group_note"].includes(presentation) && !!message.body;
@@ -32,6 +35,7 @@ export function MessageActions({ message, connection }: { message: NativeMessage
   const forwardable = !!forward?.enabled && canForwardMessage(message);
   const selectable = !!forward && (forward.enabled || forward.downloadEnabled) && forward.canSelect(message);
   const favoritable = isFavoritableMessage(message);
+  const appActions = apps?.scope ? APP_REGISTRY.filter((app) => app.messageAction?.canApply(message)) : [];
   const momentShare = momentComposer ? prefillFromMessage(message) : null;
   const saveKey = useRef(crypto.randomUUID()),
     saveBusy = useRef(false),
@@ -65,7 +69,7 @@ export function MessageActions({ message, connection }: { message: NativeMessage
         )}
         {forwardable && <Button key="forward" icon="forward" label={t("forward.forward")} onClick={() => forward.forwardOne(message)} />}
         {canRecall(message) && <RecallButton key="recall" message={message} connection={connection} />}
-        {(copyable || photo || sticker || selectable || favoritable || Boolean(momentShare)) && (
+        {(copyable || photo || sticker || selectable || favoritable || appActions.length > 0 || Boolean(momentShare)) && (
           <details
             key="more"
             className="message-menu"
@@ -170,6 +174,38 @@ export function MessageActions({ message, connection }: { message: NativeMessage
                   {t("stickers.saveReceived")}
                 </button>
               )}
+              {apps?.scope &&
+                appActions.map((app) => {
+                  const action = app.messageAction;
+                  const scope = apps.scope;
+                  if (!action || !scope) return null;
+                  return (
+                    <button
+                      key={`app-action-${action.id}`}
+                      type="button"
+                      onClick={() => {
+                        if (menu.current) menu.current.open = false;
+                        const senderName = message.senderId ? apps.resolveSenderName(message.senderId) : undefined;
+                        void action
+                          .execute({
+                            scope,
+                            message,
+                            senderName,
+                            client: apps.client,
+                            openApp: () => apps.openApp(app.id),
+                          })
+                          .then((text) => {
+                            if (text) setStatus({ text });
+                          })
+                          .catch((err) => {
+                            setStatus({ text: err instanceof Error ? err.message : t("todos.saveFailed") });
+                          });
+                      }}
+                    >
+                      {action.label()}
+                    </button>
+                  );
+                })}
               {copyable && (
                 <button
                   key="copy-text"
