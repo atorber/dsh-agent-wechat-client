@@ -21,6 +21,12 @@
  *    `.dsh-wechat-app, .dsh-wechat-app *`. The app is mounted inside that
  *    element, so it keeps its reset, tokens and background while the host
  *    document keeps its own.
+ * 3. The light palette is declared on `:root` only, and the app portals its
+ *    dialogs, menus and overlays to `document.body` — outside the host
+ *    element. Those layers would resolve `var(--surface)` / `var(--line)` /
+ *    `var(--ink)` against nothing (an invalid declaration), so the `:root`
+ *    palette is also repeated on `body`. The dark palette `.dark` is already
+ *    unscoped and reaches them through `body.dark`.
  *
  * The rewrite parses the stylesheet instead of pattern-matching raw text, so
  * comments, nested at-rules and declaration values that merely contain the word
@@ -44,7 +50,9 @@ function rescope(selector) {
   if (!trimmed) return trimmed;
   if (trimmed === "*") return `${HOST}, ${HOST} *`;
   if (!PAGE_SELECTOR.test(trimmed)) return trimmed;
-  return `${HOST}${trimmed.replace(PAGE_SELECTOR, "")}`;
+  const host = `${HOST}${trimmed.replace(PAGE_SELECTOR, "")}`;
+  // Portaled layers hang off `body`; the token blocks must reach them too.
+  return trimmed === ":root" ? `${host}, body` : host;
 }
 
 /**
@@ -66,6 +74,34 @@ function rescopeList(selectorList) {
     }
   }
   return `${lead}${parts.join(",")}${trail}`;
+}
+
+/**
+ * Split the whitespace and comments that precede a rule's selector list.
+ *
+ * Section banner comments (the `app/src/style.css` ones esbuild emits) arrive
+ * inside the prelude: a comment starts after the previous rule's closing brace
+ * and sits in the text collected up to the next `{`. If it stayed in, the
+ * prelude would begin with a comment opener rather than `:root` / `body` /
+ * `html`, so the page-level selector would go unrecognised and its rule would
+ * keep styling the host document.
+ */
+function splitLeadingComments(prelude) {
+  let i = 0;
+  while (i < prelude.length) {
+    const ch = prelude[i];
+    if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") {
+      i++;
+      continue;
+    }
+    if (ch === "/" && prelude[i + 1] === "*") {
+      const end = prelude.indexOf("*/", i + 2);
+      i = end === -1 ? prelude.length : end + 2;
+      continue;
+    }
+    break;
+  }
+  return [prelude.slice(0, i), prelude.slice(i)];
 }
 
 /** Index just past the end of a `{...}` block whose `{` is at `open`. */
@@ -142,8 +178,10 @@ function rewriteRules(css) {
     }
     const prelude = css.slice(start, preludeEnd);
     if (terminator === "}") {
-      out += prelude;
-      i = preludeEnd;
+      // A stray closing brace (invalid CSS the bundler still passes through):
+      // copy it and move on instead of re-reading the same index forever.
+      out += `${prelude}}`;
+      i = preludeEnd + 1;
       continue;
     }
     if (terminator === ";") {
@@ -168,7 +206,8 @@ function rewriteRules(css) {
         out += `${prelude}${body}`;
       }
     } else {
-      out += `${rescopeList(prelude)}{${body.slice(1)}`;
+      const [comments, selectors] = splitLeadingComments(prelude);
+      out += `${comments}${rescopeList(selectors)}{${body.slice(1)}`;
     }
     i = end;
   }

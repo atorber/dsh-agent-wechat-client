@@ -91,6 +91,7 @@ function fakeController() {
     created: [],
     prompts: [],
     cancels: [],
+    renames: [],
     listeners: new Map(),
     feeds: new Map(),
     scripts: [],
@@ -101,6 +102,10 @@ function fakeController() {
     async create(request) {
       state.created.push(request);
       return { sessionId: request.sessionId };
+    },
+    async rename(request) {
+      state.renames.push(request);
+      return { title: request.title, seq: 0 };
     },
     async resolveAgent(sessionId) {
       return {
@@ -213,6 +218,7 @@ try {
   const session = created.json.session;
   check("the DSH session is created in the assistant workspace", fake.state.created.length === 1 && fake.state.created[0].cwd.endsWith(join("agent-wechat", "assistant", "workspace")));
   check("the session starts idle with the default title", session.status === "idle" && session.title === "New conversation" && session.turnCount === 0);
+  check("an untitled session leaves the DSH session name alone", fake.state.renames.length === 0);
   check("the DSH session id is minted by the plugin", session.dshSessionId.startsWith("aw-"));
   const listed = await call("GET", `${base}/sessions`, { query: { serverId: "hub1", accountId: "acct", threadId: "thread-a" } });
   check("the session is listed for its thread", listed.json.sessions.length === 1 && listed.json.sessions[0].id === session.id);
@@ -257,6 +263,7 @@ try {
   });
   check("sending is 202", sent.status === 202, sent.text);
   check("the session is running and titled after the first message", sent.json.session.status === "running" && sent.json.session.title === "summarise this" && sent.json.session.turnCount === 1);
+  check("the first prompt also titles the DSH session", fake.state.renames.at(-1)?.sessionId === session.dshSessionId && fake.state.renames.at(-1)?.title === "summarise this");
   check("the user message event is first", sent.json.event.seq === 1 && sent.json.event.kind === "user_message" && sent.json.event.payload.contextCount === 2);
   const prompt = fake.state.prompts[0];
   check("the prompt goes to the DSH session as queued text", prompt.sessionId === session.dshSessionId && prompt.mode === "queue" && prompt.content[0].type === "text");
@@ -390,6 +397,7 @@ try {
   // --- restart ----------------------------------------------------------------
   const second2 = await call("POST", `${base}/sessions`, { body: { ...scope, title: "Kept" } });
   check("a titled session keeps its title", second2.json.session.title === "Kept");
+  check("a titled session also renames its DSH session", fake.state.renames.at(-1)?.title === "Kept" && fake.state.renames.at(-1)?.sessionId === second2.json.session.dshSessionId);
   fake.state.scripts.push(async () => {});
   await call("POST", `${base}/sessions/${second2.json.session.id}/messages`, { body: { ...scope, text: "hang" } });
   dispose();

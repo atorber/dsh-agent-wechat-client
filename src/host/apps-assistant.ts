@@ -88,6 +88,7 @@ interface EventRow {
 /** The slice of `ctx.sessionController` this module relies on. */
 interface Controller {
   create(request: { sessionId?: string; cwd?: string }): Promise<{ sessionId: string }>
+  rename(request: { sessionId: string; title: string }): Promise<unknown>
   prompt(
     request: { requestId: string; sessionId: string; mode: 'queue' | 'steer'; content: Array<{ type: 'text'; text: string }> },
     signal: AbortSignal,
@@ -509,10 +510,20 @@ export function createAssistantApp(ctx: Context, options: { workspaceDir?: strin
     })
   }
 
+  /** Name the DSH session too, so DSH's own session list shows the chat-derived title. */
+  async function nameDshSession(sessionId: string, title: string): Promise<void> {
+    try {
+      await controller().rename({ sessionId, title })
+    } catch {
+      // The DSH session name is a convenience; the assistant session stays usable without it.
+    }
+  }
+
   async function createRow(store: AppsStore, scope: Scope, title: string): Promise<SessionRow> {
     mkdirSync(workspaceDir, { recursive: true })
     const id = randomUUID()
     const created = await controller().create({ sessionId: `aw-${id}`, cwd: workspaceDir })
+    if (title !== DEFAULT_TITLE) await nameDshSession(String(created.sessionId), title)
     const now = Date.now()
     store.db
       .prepare(
@@ -543,6 +554,7 @@ export function createAssistantApp(ctx: Context, options: { workspaceDir?: strin
     await watch(store, existing).ready
 
     const newTitle = existing.turn_count === 0 && existing.title === DEFAULT_TITLE ? truncate(text, 36) : existing.title
+    if (newTitle !== existing.title) await nameDshSession(existing.dsh_session_id, newTitle)
     store.db
       .prepare(
         'UPDATE assistant_sessions SET status = ?, title = ?, turn_count = turn_count + 1, last_error = NULL, updated_at = ? WHERE id = ?',

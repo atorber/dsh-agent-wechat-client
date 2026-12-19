@@ -252,13 +252,14 @@ export const assistantStore = {
     }
   },
 
-  async createSession(client: AppsClient, scope: AppScope): Promise<AssistantSession> {
+  async createSession(client: AppsClient, scope: AppScope, title?: string): Promise<AssistantSession> {
     const key = scopeKey(scope);
     stopPollKey(key);
     const res = await client.request<{ session: AssistantSession }>("POST", "/v1/apps/assistant/sessions", {
       serverId: scope.serverId,
       accountId: scope.accountId,
       threadId: scope.threadId,
+      ...(title ? { title } : {}),
     });
     const latest = snapshot.threads[key] ?? IDLE_THREAD_STATE;
     updateThread(key, {
@@ -323,7 +324,13 @@ export const assistantStore = {
     updateThread(scopeKey(scope), { attachChatContext: attach });
   },
 
-  async sendPrompt(client: AppsClient, scope: AppScope, rawText: string, chatContext?: ChatContextMessage[]): Promise<boolean> {
+  async sendPrompt(
+    client: AppsClient,
+    scope: AppScope,
+    rawText: string,
+    chatContext?: ChatContextMessage[],
+    title?: string,
+  ): Promise<boolean> {
     const text = rawText.trim();
     if (!text) return false;
     const key = scopeKey(scope);
@@ -334,7 +341,7 @@ export const assistantStore = {
     try {
       let sessionId = current.activeSessionId;
       if (!sessionId) {
-        const created = await this.createSession(client, scope);
+        const created = await this.createSession(client, scope, title);
         sessionId = created.id;
       }
       const quote = snapshot.threads[key]?.stagedQuote ?? null;

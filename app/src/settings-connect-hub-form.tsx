@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
-import { connect, type Connection } from "./connection.ts";
+import type { Connection } from "./connection.ts";
+import { bridgedConnect, saveHubConnection, savedHubConnection } from "./hub-bridge.ts";
 import { desktop } from "./desktop.ts";
 import { t } from "./i18n.ts";
 import { readableError } from "./session.ts";
@@ -17,8 +18,8 @@ export function ConnectHubForm({
   onCancel: () => void;
 }) {
   const [name, setName] = useState("");
-  const [endpoint, setEndpoint] = useState("");
-  const [accessKey, setAccessKey] = useState("");
+  const [endpoint, setEndpoint] = useState(desktop ? "" : (savedHubConnection()?.endpoint ?? ""));
+  const [accessKey, setAccessKey] = useState(desktop ? "" : (savedHubConnection()?.token ?? ""));
   const [certificate, setCertificate] = useState("");
   const [showAccessKey, setShowAccessKey] = useState(false);
   const [webBusy, setWebBusy] = useState(false);
@@ -51,7 +52,8 @@ export function ConnectHubForm({
     }
     setWebBusy(true);
     try {
-      const next = await connect(endpoint, accessKey);
+      const next = await bridgedConnect(endpoint, accessKey);
+      saveHubConnection(next.endpoint, accessKey);
       onConnect(next);
       onCancel();
     } catch (err) {

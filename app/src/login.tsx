@@ -5,7 +5,7 @@ import { richText, t } from "./i18n.ts";
 import { openWhenFree, waitForSignIn, type LoginStrategyChoice, type OpenedLogin } from "./login-attempt.ts";
 import { pause, readableError } from "./session.ts";
 import { ErrorNotice, Icon, Welcome } from "./ui.tsx";
-import { bridgedConnect, suggestedHubEndpoint } from "./hub-bridge.ts";
+import { bridgedConnect, saveHubConnection, savedHubConnection, suggestedHubEndpoint } from "./hub-bridge.ts";
 
 export function ConnectionForm({
   onConnect,
@@ -18,8 +18,8 @@ export function ConnectionForm({
   onBack?: () => void;
   initialEndpoint?: string;
 }) {
-  const [endpoint, setEndpoint] = useState(initialEndpoint ?? suggestedHubEndpoint()),
-    [token, setToken] = useState("");
+  const [endpoint, setEndpoint] = useState(initialEndpoint ?? savedHubConnection()?.endpoint ?? suggestedHubEndpoint()),
+    [token, setToken] = useState(savedHubConnection()?.token ?? "");
   const [error, setError] = useState(initialError),
     [busy, setBusy] = useState(false),
     [show, setShow] = useState(false);
@@ -43,6 +43,7 @@ export function ConnectionForm({
     try {
       const remembered = import.meta.env.DEV && new URL(endpoint).origin === location.origin ? await bootstrap(token) : null;
       const connection = remembered ?? (await bridgedConnect(endpoint, token));
+      saveHubConnection(connection.endpoint, token);
       setToken("");
       onConnect(connection);
     } catch (e) {

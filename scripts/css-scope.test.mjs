@@ -4,9 +4,18 @@ import { adaptCssToPanel } from "./css-scope.mjs";
 const cases = [
   // Page-level selectors are re-rooted; the host keeps its own document.
   ["body {\n  height: 100dvh;\n  overflow: hidden;\n}", ".dsh-wechat-app {\n  height: var(--dsh-wechat-panel-height, 100dvh);\n  overflow: hidden;\n}"],
-  [":root {\n  --ink: #302f31;\n}", ".dsh-wechat-app {\n  --ink: #302f31;\n}"],
+  // The `:root` palette also lands on `body` so portaled dialogs and menus, which
+  // mount there rather than inside the host element, keep their tokens.
+  [":root {\n  --ink: #302f31;\n}", ".dsh-wechat-app, body {\n  --ink: #302f31;\n}"],
+  // A section banner comment that follows the previous rule must not hide the page-level selector.
+  [
+    "}\n\n/* app/src/style.css */\n:root {\n  --ink: #302f31;\n}\nbody {\n  margin: 0;\n}\n",
+    "}\n\n/* app/src/style.css */\n.dsh-wechat-app, body {\n  --ink: #302f31;\n}\n.dsh-wechat-app {\n  margin: 0;\n}\n",
+  ],
   ["html,body,#root{height:100%;margin:0}", ".dsh-wechat-app,#root{height:100%;margin:0}"],
   [":root[data-palette=\"rose\"] .card { color: red; }", ".dsh-wechat-app[data-palette=\"rose\"] .card { color: red; }"],
+  // Attribute-qualified `:root` selectors stay host-only: they never describe the palette.
+  [":root[data-chat-font-size=\"small\"] {\n  --chat-font-size: 12px;\n}", ".dsh-wechat-app[data-chat-font-size=\"small\"] {\n  --chat-font-size: 12px;\n}"],
   ["body.dark .rail { background: #000; }", ".dsh-wechat-app.dark .rail { background: #000; }"],
   ["body .rail { color: red; }", ".dsh-wechat-app .rail { color: red; }"],
   // A bare `*` reset only applies inside the host subtree.

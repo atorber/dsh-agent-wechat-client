@@ -202,8 +202,8 @@ try {
   // --- service routes -----------------------------------------------------------
   const apps = await call("GET", "/v1/apps");
   check(
-    "lists the todo and assistant apps",
-    apps.status === 200 && apps.json?.apps?.map((app) => app.id).join() === "todo,assistant" && apps.json.apps[0].version === "0.1.0",
+    "lists the todo, report and assistant apps",
+    apps.status === 200 && apps.json?.apps?.map((app) => app.id).sort().join() === "assistant,report,todo" && apps.json.apps[0].version === "0.1.0",
     apps.text,
   );
   const wrongMethod = await call("POST", "/v1/apps", { body: {} });
@@ -432,7 +432,10 @@ try {
   const migrations = db.prepare("SELECT app_id, version FROM app_migrations").all();
   check(
     "each migration is recorded once",
-    migrations.length === 2 && migrations.every((row) => Number(row.version) === 1) && migrations.map((row) => row.app_id).sort().join() === "assistant,todo",
+    migrations.length === 5 &&
+    migrations.filter((row) => row.app_id !== "report").every((row) => Number(row.version) === 1) &&
+    migrations.filter((row) => row.app_id === "report").map((row) => Number(row.version)).sort().join() === "1,2,3" &&
+    migrations.map((row) => row.app_id).sort().join() === "assistant,report,report,report,todo",
     JSON.stringify(migrations),
   );
   check("the database uses WAL", String(db.prepare("PRAGMA journal_mode").get()?.journal_mode) === "wal");

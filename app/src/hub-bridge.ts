@@ -46,6 +46,52 @@ export function desktopBridgeSession(): DesktopBridgeSession | undefined {
   return proxy?.endpoint ? { endpoint: proxy.endpoint, token: "desktop-native-session" } : undefined;
 }
 
+/** Where this browser remembers the hub connection the user last made. */
+const SAVED_CONNECTION_KEY = "agentwechat-hub-connection";
+
+/** Hub address and access key saved after a successful connect. */
+export type SavedHubConnection = { endpoint: string; token: string };
+
+/**
+ * Read the connection saved by an earlier successful connect.
+ *
+ * Stored values that do not parse or do not name an HTTP(S) address are
+ * ignored, so a damaged entry only means the form asks again.
+ *
+ * @returns the saved address and access key, or undefined when nothing usable is stored.
+ */
+export function savedHubConnection(): SavedHubConnection | undefined {
+  try {
+    const raw = globalThis.localStorage?.getItem(SAVED_CONNECTION_KEY);
+    if (!raw) return undefined;
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== "object") return undefined;
+    const { endpoint, token } = value as { endpoint?: unknown; token?: unknown };
+    if (typeof endpoint !== "string" || typeof token !== "string" || token.length === 0) return undefined;
+    const url = new URL(endpoint);
+    if ((url.protocol !== "http:" && url.protocol !== "https:") || url.username || url.password) return undefined;
+    return { endpoint: url.origin, token };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Remember the hub address and access key so the next visit connects on its own.
+ *
+ * @param endpoint - the hub address that just accepted the connection.
+ * @param token - the access key that worked.
+ */
+export function saveHubConnection(endpoint: string, token: string): void {
+  try {
+    const url = new URL(endpoint);
+    if ((url.protocol !== "http:" && url.protocol !== "https:") || !token) return;
+    globalThis.localStorage?.setItem(SAVED_CONNECTION_KEY, JSON.stringify({ endpoint: url.origin, token }));
+  } catch {
+    // Storage can be unavailable or full; the connection still works on this page.
+  }
+}
+
 /** Port the `wx` daemon listens on when nothing else is configured. */
 const DEFAULT_HUB = "http://127.0.0.1:6174";
 
@@ -79,9 +125,17 @@ function bridgeOptions(endpoint: string) {
  * session this is the app's own `bootstrap()`, and the manual form remains the
  * fallback.
  *
+ * A connection the user chose on the form is remembered, and opened first on
+ * later visits without asking for the access key again.
+ *
+ * @param open - opens a hub connection; tests replace it.
  * @returns the connection, or null when the app has nothing to connect to.
  */
-export async function bridgedBootstrap(): Promise<Connection | null> {
+export async function bridgedBootstrap(
+  open: (endpoint: string, token: string) => Promise<Connection> = bridgedConnect,
+): Promise<Connection | null> {
+  const saved = savedHubConnection();
+  if (saved) return open(saved.endpoint, saved.token);
   const session = desktopBridgeSession();
   if (!session) return bootstrap();
   return connect(session.endpoint, session.token, false, bridgedFetch(session.endpoint), undefined, bridgeOptions(session.endpoint));

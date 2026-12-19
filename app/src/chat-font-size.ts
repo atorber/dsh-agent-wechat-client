@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { pageRoot } from "./page-root.ts";
 
 export const CHAT_FONT_SIZE_STORAGE_KEY = "agentwechat-chat-font-size";
 
@@ -47,7 +48,7 @@ function readStoredChatFontSize(): ChatFontSize {
 
 /** Applies the active chat font size attribute to `document.documentElement`. */
 export function applyChatFontSize(size: ChatFontSize): void {
-  const root = typeof document !== "undefined" ? document.documentElement : null;
+  const root = typeof document !== "undefined" ? pageRoot() : null;
   if (!root || typeof root.setAttribute !== "function") return;
   if (size === DEFAULT_CHAT_FONT_SIZE) {
     root.removeAttribute("data-chat-font-size");
@@ -117,4 +118,4 @@ export function useChatFontSize(): [ChatFontSize, (next: ChatFontSize) => void] 
 }
 
 ensureStorageListener();
-applyChatFontSize(preference);
+if (globalThis.__AGENT_WECHAT_PAGE_ROOT__) applyChatFontSize(preference);

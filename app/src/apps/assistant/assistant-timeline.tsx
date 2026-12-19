@@ -73,7 +73,7 @@ export function AssistantTimeline({
           <AlertCircle size={22} strokeWidth={1.6} />
         </span>
         <h3>{t("assistant.unavailableTitle")}</h3>
-        <p>{runtime.reason || t("assistant.unavailableHint")}</p>
+        <p>{t("assistant.unavailableHint")}</p>
         <button type="button" className="assistant-secondary-btn" onClick={onRetryStatus}>
           <RefreshCw size={13} strokeWidth={1.8} aria-hidden="true" />
           <span>{t("assistant.retry")}</span>
@@ -112,7 +112,7 @@ export function AssistantTimeline({
       {unavailable && (
         <div className="assistant-banner-warn" role="alert">
           <AlertCircle size={14} strokeWidth={1.9} aria-hidden="true" />
-          <span>{runtime.reason || t("assistant.unavailableHint")}</span>
+          <span>{t("assistant.unavailableHint")}</span>
         </div>
       )}
       {events.map((event) => {

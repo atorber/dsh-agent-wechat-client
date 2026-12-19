@@ -19,6 +19,7 @@ import type { IndexInjection } from '@deepseek-ai/dsh-host-webserver'
 
 import { ApiError, methodNotAllowed, notFound, AppsStore, type AppModule, type AppsResponse } from './apps-core.ts'
 import { createAssistantApp } from './apps-assistant.ts'
+import { createReportApp } from './apps-report.ts'
 import { todoApp } from './apps-todo.ts'
 
 /** Global the Host publishes the bridge descriptor as. */
@@ -215,7 +216,7 @@ export function applyAppsService(ctx: Context, options: { dbPath?: string } = {}
     disposers: [],
     activations: 1,
     dbPath: options.dbPath ?? defaultDbPath(),
-    modules: [todoApp, createAssistantApp(ctx)],
+    modules: [todoApp, createAssistantApp(ctx), createReportApp(ctx)],
   }
   bridge = state
 

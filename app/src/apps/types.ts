@@ -2,8 +2,9 @@ import type { ComponentType } from "react";
 import type { LucideIcon } from "lucide-react";
 import type { NativeMessage } from "@agent-wechat/shared";
 import type { AppsClient } from "./client.ts";
+import type { ReportDigest } from "./report/report-source.ts";
 
-export type AppId = "assistant" | "todo" | "links" | "files" | "notes";
+export type AppId = "assistant" | "report" | "todo" | "links" | "files" | "notes";
 
 /** Conversation scope shared across all apps so data stays isolated per hub, account, and thread. */
 export type AppScope = {
@@ -25,6 +26,12 @@ export type AppChatBridge = {
   isGroup: boolean;
   getRecentMessages: (limit: number) => ChatContextMessage[];
   insertDraft: (text: string) => void;
+  /** Collects an account's chat messages of one day for the daily report app. */
+  collectReportDigest?: (
+    since: number,
+    until: number,
+    scope?: { threadId?: string; kind?: "all" | "direct" | "group" },
+  ) => Promise<ReportDigest>;
 };
 
 /** Props passed by `SidePanel` to any app that provides a panel component. */

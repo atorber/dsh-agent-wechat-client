@@ -99,9 +99,32 @@ function stageBridge(descriptor) {
   return { calls, transport };
 }
 
+/** Install an in-memory localStorage; omitted entries start empty. */
+function stageStorage(initial) {
+  const entries = new Map(Object.entries(initial ?? {}));
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key) => (entries.has(key) ? entries.get(key) : null),
+      setItem: (key, value) => void entries.set(key, String(value)),
+      removeItem: (key) => void entries.delete(key),
+    },
+  });
+  return entries;
+}
+
 const { mod, cleanup } = await loadBridge();
 try {
-  const { hubProxy, bridgedFetch, bridgedWebSocketFactory, suggestedHubEndpoint, desktopBridgeSession } = mod;
+  const {
+    hubProxy,
+    bridgedFetch,
+    bridgedWebSocketFactory,
+    suggestedHubEndpoint,
+    desktopBridgeSession,
+    bridgedBootstrap,
+    savedHubConnection,
+    saveHubConnection,
+  } = mod;
 
   // 1. Standalone: no descriptor means nothing is rewritten.
   let stage = stageBridge(undefined);
@@ -125,6 +148,45 @@ try {
   check("desktop session uses a placeholder token", session?.token === "desktop-native-session", session?.token);
   check("desktop session overrides the suggested endpoint", suggestedHubEndpoint() === HUB);
   stageBridge(DESCRIPTOR);
+
+  // 2c. A connection the user made on the form is remembered in this browser.
+  stageStorage();
+  check("no saved connection at first", savedHubConnection() === undefined);
+  saveHubConnection(`${HUB}/`, "key-one");
+  check(
+    "the hub address and access key are saved",
+    savedHubConnection()?.endpoint === HUB && savedHubConnection()?.token === "key-one",
+    JSON.stringify(savedHubConnection()),
+  );
+  saveHubConnection("http://127.0.0.1:6175", "key-two");
+  check(
+    "a new connection replaces the old one",
+    savedHubConnection()?.endpoint === "http://127.0.0.1:6175" && savedHubConnection()?.token === "key-two",
+    JSON.stringify(savedHubConnection()),
+  );
+  saveHubConnection("ftp://127.0.0.1:6174", "key-three");
+  check("a non-HTTP address is not saved", savedHubConnection()?.endpoint === "http://127.0.0.1:6175");
+  saveHubConnection(HUB, "");
+  check("an empty access key is not saved", savedHubConnection()?.token === "key-two");
+  stageStorage({ "agentwechat-hub-connection": "{not json" });
+  check("a damaged saved connection is ignored", savedHubConnection() === undefined);
+  stageStorage({ "agentwechat-hub-connection": JSON.stringify({ endpoint: "not a url", token: "x" }) });
+  check("a saved connection without a usable address is ignored", savedHubConnection() === undefined);
+
+  // 2d. Later visits open the saved connection without asking for the key again.
+  stageStorage({ "agentwechat-hub-connection": JSON.stringify({ endpoint: HUB, token: "key-one" }) });
+  const bootstrapCalls = [];
+  const remembered = await bridgedBootstrap(async (endpoint, token) => {
+    bootstrapCalls.push({ endpoint, token });
+    return { endpoint };
+  });
+  check(
+    "start-up opens the saved connection",
+    bootstrapCalls.length === 1 && bootstrapCalls[0].endpoint === HUB && bootstrapCalls[0].token === "key-one",
+    JSON.stringify(bootstrapCalls),
+  );
+  check("start-up returns the opened connection", remembered?.endpoint === HUB, JSON.stringify(remembered));
+  stageStorage();
 
   const transport = bridgedFetch(HUB, stage.transport);
 

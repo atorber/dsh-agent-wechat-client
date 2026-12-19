@@ -8,6 +8,15 @@ import { AssistantTimeline } from "./assistant-timeline.tsx";
 import "./assistant-panel.css";
 
 const RECENT_CONTEXT_LIMIT = 30;
+/** The server's placeholder for a session that has no generated title yet (`DEFAULT_SESSION_TITLE`). */
+const DEFAULT_SESSION_TITLE = "New conversation";
+
+/** Default assistant conversation names follow the chat the panel was opened from. */
+function chatSessionTitle(conversationTitle: string, isGroup: boolean | undefined): string | undefined {
+  const name = conversationTitle.trim();
+  if (!name) return undefined;
+  return isGroup ? t("assistant.chatTitleGroup", { name }) : t("assistant.chatTitleDirect", { name });
+}
 
 /** Right-side panel app connecting the active chat to a DSH-backed AI assistant. */
 export function AssistantPanel({ scope, conversationTitle, client, chatBridge }: AppPanelProps) {
@@ -20,6 +29,7 @@ export function AssistantPanel({ scope, conversationTitle, client, chatBridge }:
   const running = activeSession?.status === "running";
   const { serverId, accountId, threadId } = scope;
   const contextLabel = conversationTitle.trim() || t("sidePanel.title");
+  const defaultSessionTitle = chatSessionTitle(conversationTitle, chatBridge?.isGroup);
 
   useEffect(() => {
     void assistantStore.loadStatus(client);
@@ -45,7 +55,7 @@ export function AssistantPanel({ scope, conversationTitle, client, chatBridge }:
     const trimmed = text.trim();
     if (!trimmed || thread.sending || running) return;
     const context = thread.attachChatContext && chatBridge ? chatBridge.getRecentMessages(RECENT_CONTEXT_LIMIT) : undefined;
-    void assistantStore.sendPrompt(client, scope, trimmed, context).then((ok) => {
+    void assistantStore.sendPrompt(client, scope, trimmed, context, defaultSessionTitle).then((ok) => {
       if (ok && text === draft) setDraft("");
     });
   };
@@ -75,11 +85,15 @@ export function AssistantPanel({ scope, conversationTitle, client, chatBridge }:
           {thread.sessions.length === 0 && <option value="">{t("assistant.newSession")}</option>}
           {thread.sessions.map((session) => (
             <option key={session.id} value={session.id}>
-              {session.title}
+              {session.title === DEFAULT_SESSION_TITLE ? t("assistant.newSession") : session.title}
             </option>
           ))}
         </select>
-        <IconButton size="xs" label={t("assistant.newSession")} onClick={() => void assistantStore.createSession(client, scope)}>
+        <IconButton
+          size="xs"
+          label={t("assistant.newSession")}
+          onClick={() => void assistantStore.createSession(client, scope, defaultSessionTitle)}
+        >
           <Plus size={15} strokeWidth={1.9} />
         </IconButton>
         {activeSession && (

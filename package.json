@@ -58,7 +58,7 @@
     "build:shared": "tsc -p vendor/agent-wechat-shared/tsconfig.json",
     "sync": "node scripts/sync-app.mjs",
     "sync:check": "node scripts/sync-app.mjs --check",
-    "test": "node scripts/smoke.mjs && node scripts/check-scope.mjs && node scripts/check-css.mjs && node scripts/check-externals.mjs && node scripts/css-scope.test.mjs && node scripts/test-hub-bridge.mjs && node scripts/test-apps-service.mjs && node scripts/test-apps-assistant.mjs && node scripts/test-apps-bridge.mjs",
+    "test": "node scripts/smoke.mjs && node scripts/check-scope.mjs && node scripts/check-css.mjs && node scripts/check-externals.mjs && node scripts/css-scope.test.mjs && node scripts/test-hub-bridge.mjs && node scripts/test-apps-service.mjs && node scripts/test-apps-assistant.mjs && node scripts/test-apps-report.mjs && node scripts/test-apps-bridge.mjs",
     "typecheck": "tsc --noEmit -p app"
   }
 }

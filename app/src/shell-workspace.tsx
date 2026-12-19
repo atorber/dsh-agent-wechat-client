@@ -37,6 +37,7 @@ import { SimulatorTools } from "./simulator-tools.tsx";
 import { AppsContext } from "./apps/apps-context.ts";
 import { appsClient } from "./apps/client.ts";
 import type { AppChatBridge, AppId, AppScope } from "./apps/types.ts";
+import { collectReportDigest } from "./apps/report/report-source.ts";
 import { messageSummary } from "./thread-preview.ts";
 import { isWeComGroupId } from "./wecom.ts";
 import { SidePanel } from "./side-panel.tsx";
@@ -226,7 +227,16 @@ export function ShellWorkspace(props: ShellWorkspaceProps) {
 
   if ((view.name === "workplace" || view.name === "workplace-app") && state.account) {
     return (
-      <WorkplaceWorkspace here={here} view={view} client={appsClient} resolveThreadName={name} onOpenChat={(threadId) => select(threadId, "push", false)} />
+      <WorkplaceWorkspace
+        here={here}
+        view={view}
+        client={appsClient}
+        resolveThreadName={name}
+        onOpenChat={(threadId) => select(threadId, "push", false)}
+        collectReportDigest={(since, until) =>
+          collectReportDigest(connection.session.client, state.account ?? "", since, until, { kind: "all" })
+        }
+      />
     );
   }
 
@@ -301,6 +311,12 @@ export function ShellWorkspace(props: ShellWorkspaceProps) {
           insertDraft(text) {
             changeDraft(text);
             focusMessage();
+          },
+          collectReportDigest(since, until, scope) {
+            return collectReportDigest(connection.session.client, state.account ?? "", since, until, {
+              ...scope,
+              resolveName: (id) => name(id),
+            });
           },
         }
       : undefined;

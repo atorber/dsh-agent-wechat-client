@@ -2,14 +2,16 @@ import { useState } from "react";
 import { Check, LayoutGrid, Settings } from "lucide-react";
 import type { AppsClient } from "../apps/client.ts";
 import { APP_REGISTRY } from "../apps/registry.ts";
+import type { ReportDigest } from "../apps/report/report-source.ts";
 import type { AppDefinition, AppId } from "../apps/types.ts";
 import { t } from "../i18n.ts";
 import { router } from "../router.ts";
 import type { ViewRoute } from "../routes.ts";
+import { WorkplaceReportView } from "./workplace-report-view.tsx";
 import { WorkplaceTodoView } from "./workplace-todo-view.tsx";
 import "./workplace-workspace.css";
 
-const WORKPLACE_ENABLED_APPS: ReadonlySet<AppId> = new Set(["todo"]);
+const WORKPLACE_ENABLED_APPS: ReadonlySet<AppId> = new Set(["todo", "report"]);
 
 type FeaturedTab = "recommended" | "all";
 
@@ -19,15 +21,25 @@ export type WorkplaceWorkspaceProps = {
   client: AppsClient;
   resolveThreadName: (threadId: string) => string;
   onOpenChat: (threadId: string) => void;
+  /** Collects every chat of the account in `[since, until)` for the workplace report. */
+  collectReportDigest: (since: number, until: number) => Promise<ReportDigest>;
 };
 
 /**
  * Screenshot-inspired Workplace hub housing installed apps for the active account.
  * Todo is the first active app; other registered apps display as upcoming entries.
  */
-export function WorkplaceWorkspace({ here, view, client, resolveThreadName, onOpenChat }: WorkplaceWorkspaceProps) {
+export function WorkplaceWorkspace({
+  here,
+  view,
+  client,
+  resolveThreadName,
+  onOpenChat,
+  collectReportDigest,
+}: WorkplaceWorkspaceProps) {
   const [featuredTab, setFeaturedTab] = useState<FeaturedTab>("recommended");
-  const activeApp = view.name === "workplace-app" && view.app === "todo" ? "todo" : null;
+  const activeApp =
+    view.name === "workplace-app" && (view.app === "todo" || view.app === "report") ? view.app : null;
 
   const openApp = (app: AppDefinition) => {
     if (!WORKPLACE_ENABLED_APPS.has(app.id)) return;
@@ -68,6 +80,16 @@ export function WorkplaceWorkspace({ here, view, client, resolveThreadName, onOp
             resolveThreadName={resolveThreadName}
             onBack={() => router.push({ name: "workplace", ...here })}
             onOpenChat={onOpenChat}
+          />
+        ) : activeApp === "report" ? (
+          <WorkplaceReportView
+            serverId={here.server}
+            accountId={here.account}
+            client={client}
+            resolveThreadName={resolveThreadName}
+            onBack={() => router.push({ name: "workplace", ...here })}
+            onOpenChat={onOpenChat}
+            collectReportDigest={collectReportDigest}
           />
         ) : (
           <div className="workplace-home">

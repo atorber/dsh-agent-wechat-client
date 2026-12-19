@@ -18,6 +18,7 @@
 import { createElement, useEffect, useRef, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Root as AppRoot } from "../../app/src/main.tsx";
+import { applyChatFontSize, currentChatFontSize } from "../../app/src/chat-font-size.ts";
 
 /**
  * Hosts the app's page-level state. The app is written for a page of its own and
@@ -42,6 +43,9 @@ function ensureAppHost(): HTMLDivElement {
   host = document.createElement("div");
   host.className = "dsh-wechat-app";
   globalThis.__AGENT_WECHAT_PAGE_ROOT__ = host;
+  // The chat font size attribute is set once at module load, before this host
+  // exists; apply the stored choice now that pageRoot() resolves to it.
+  applyChatFontSize(currentChatFontSize());
   root = createRoot(host);
   root.render(createElement(AppRoot));
   return host;
