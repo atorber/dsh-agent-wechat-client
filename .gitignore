@@ -1,6 +1,5 @@
 node_modules/
 .DS_Store
-/lib/
 /verify-shots/
 /scripts/cors-probe.mjs
 /scripts/verify-gui.mjs

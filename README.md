@@ -88,5 +88,18 @@ Outside DSH the global is absent and everything behaves as before.
 
 ## Install
 
-Install the plugin into a DSH profile from this absolute directory path:
-`pnpm build` must have run first, because the profile links `lib/`.
+Install the plugin into a DSH profile straight from GitHub:
+
+```sh
+dsh plugin --profile web add github:atorber/dsh-agent-wechat-client
+```
+
+`lib/` is committed, so a Git install arrives built and needs no build
+permission. To run a local checkout instead, build it first: the profile links
+the directory and resolves `lib/` from it.
+
+```sh
+pnpm install
+pnpm build                                   # emit lib/client.js and lib/index.js
+dsh plugin --profile web add link:/absolute/path/to/dsh-agent-wechat-client
+```

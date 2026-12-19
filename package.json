@@ -1,7 +1,6 @@
 {
   "name": "dsh-agent-wechat-client",
   "version": "0.2.0",
-  "private": true,
   "type": "module",
   "description": "DeepSeek Harness plugin hosting the agent-wechat WeChat client UI in a dedicated panel.",
   "license": "MIT",

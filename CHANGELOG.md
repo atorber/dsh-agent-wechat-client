@@ -1,10 +1,8 @@
 # dsh-agent-wechat-client
 
-## Unreleased
-
-- Extracted from `agent-wechat/packages/dsh-agent-wechat-client-ui` into standalone repository `dsh-agent-wechat-client`, synced with `@agent-wechat/client-ui` 0.19.1 and vendored `@agent-wechat/shared` 3.11.0.
-
 ## 0.2.0
+
+- Extracted from `agent-wechat/packages/dsh-agent-wechat-client-ui` into standalone repository `dsh-agent-wechat-client`, synced with `@agent-wechat/client-ui` 0.19.1 and vendored `@agent-wechat/shared` 3.11.0. `lib/` is committed, so an install from GitHub arrives built and needs no build permission.
 
 ### Minor Changes
 
